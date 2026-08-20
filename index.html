@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnAI | Adaptive Student Learning</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+:root{
+    --primary:#6c5ce7;
+    --secondary:#9b8cff;
+    --dark:#17152b;
+    --text:#292640;
+    --muted:#77738d;
+    --light:#f6f5fc;
+    --white:#fff;
+    --green:#18b984;
+    --orange:#ff9f43;
+    --red:#ff5c7a;
+    --border:#e7e5f2;
+    --shadow:0 12px 35px rgba(55,45,120,.10);
+}
+
+body{
+    background:#f7f7fc;
+    color:var(--text);
+}
+
+button{
+    border:0;
+    cursor:pointer;
+}
+
+a{
+    text-decoration:none;
+}
+
+.app{
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar{
+    width:250px;
+    background:var(--dark);
+    color:white;
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    padding:22px 15px;
+    z-index:100;
+    overflow-y:auto;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:24px;
+    font-weight:800;
+    padding:8px 12px 28px;
+}
+
+.logo span{
+    width:40px;
+    height:40px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#6c5ce7,#a996ff);
+}
+
+.menu-title{
+    color:#85819d;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    padding:14px;
+}
+
+.nav-link{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 14px;
+    border-radius:11px;
+    margin:4px 0;
+    color:#bbb8cd;
+    font-size:14px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.nav-link:hover,
+.nav-link.active{
+    background:linear-gradient(90deg,#6c5ce7,#8172ef);
+    color:white;
+}
+
+.nav-icon{
+    width:22px;
+    text-align:center;
+}
+
+.sidebar-bottom{
+    margin-top:30px;
+}
+
+.profile-mini{
+    background:#25223c;
+    border-radius:15px;
+    padding:12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.avatar{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    color:#332d48;
+    display:grid;
+    place-items:center;
+    font-weight:bold;
+}
+
+.profile-mini small{
+    color:#aaa6be;
+}
+
+.main{
+    margin-left:250px;
+    width:calc(100% - 250px);
+}
+
+.topbar{
+    height:72px;
+    background:white;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    position:sticky;
+    top:0;
+    z-index:50;
+}
+
+.search{
+    width:330px;
+    background:#f6f6fb;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:11px 15px;
+    outline:none;
+}
+
+.top-actions{
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+
+.notification{
+    font-size:20px;
+    position:relative;
+}
+
+.dot{
+    width:7px;
+    height:7px;
+    background:#ff5577;
+    border-radius:50%;
+    position:absolute;
+    top:1px;
+    right:0;
+}
+
+.mobile-menu{
+    display:none;
+    font-size:24px;
+}
+
+.content{
+    padding:30px;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+    animation:fade .3s ease;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(6px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.welcome{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.welcome h1{
+    font-size:30px;
+    font-weight:800;
+    margin-bottom:7px;
+}
+
+.welcome p,
+.section-heading p{
+    color:var(--muted);
+}
+
+.primary-btn{
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+    padding:11px 19px;
+    border-radius:10px;
+    font-weight:bold;
+    box-shadow:0 8px 18px rgba(108,92,231,.22);
+}
+
+.primary-btn:hover{
+    transform:translateY(-1px);
+}
+
+.secondary-btn{
+    background:#eeeaff;
+    color:var(--primary);
+    padding:10px 17px;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
+}
+
+.stat-card,
+.card,
+.subject-card,
+.lesson-list,
+.lesson-content,
+.quiz-question,
+.quiz-header{
+    background:white;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+}
+
+.stat-card{
+    padding:20px;
+    border-radius:17px;
+}
+
+.stat-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+}
+
+.stat-icon{
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    background:#eeeaff;
+    font-size:20px;
+}
+
+.stat-card h2{
+    font-size:26px;
+    font-weight:800;
+}
+
+.stat-card p{
+    color:var(--muted);
+    font-size:13px;
+}
+
+.green{
+    color:var(--green);
+}
+
+.orange{
+    color:var(--orange);
+}
+
+.red{
+    color:var(--red);
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+.card{
+    border-radius:18px;
+    padding:22px;
+}
+
+.card-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.card-title h3{
+    font-size:18px;
+    font-weight:700;
+}
+
+.course{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 0;
+    border-bottom:1px solid #f0eff6;
+}
+
+.course:last-child{
+    border-bottom:0;
+}
+
+.course-icon{
+    width:48px;
+    height:48px;
+    border-radius:13px;
+    background:#f0edff;
+    display:grid;
+    place-items:center;
+    font-size:23px;
+}
+
+.course-info{
+    flex:1;
+}
+
+.course-info h4{
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.course-info p{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.progress{
+    height:7px;
+    background:#eeeef5;
+    border-radius:10px;
+    margin-top:9px;
+    overflow:hidden;
+}
+
+.progress-bar-custom{
+    height:100%;
+    background:linear-gradient(90deg,#6c5ce7,#a695ff);
+    border-radius:10px;
+}
+
+.course-percent{
+    color:var(--primary);
+    font-size:13px;
+    font-weight:bold;
+}
+
+.ai-card{
+    background:linear-gradient(145deg,#27234a,#413875);
+    color:white;
+    position:relative;
+    overflow:hidden;
+}
+
+.ai-card:after{
+    content:"";
+    position:absolute;
+    width:160px;
+    height:160px;
+    border-radius:50%;
+    background:rgba(167,147,255,.12);
+    right:-50px;
+    top:-50px;
+}
+
+.ai-icon{
+    width:50px;
+    height:50px;
+    background:rgba(255,255,255,.14);
+    border-radius:14px;
+    display:grid;
+    place-items:center;
+    font-size:25px;
+    margin-bottom:15px;
+}
+
+.ai-card p{
+    color:#d5d2e4;
+    font-size:13px;
+    line-height:1.7;
+    margin:12px 0 20px;
+}
+
+.streak{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.day{
+    width:36px;
+    height:36px;
+    border-radius:9px;
+    background:#f1f0f7;
+    display:grid;
+    place-items:center;
+    color:#9994a9;
+    font-size:12px;
+}
+
+.day.done{
+    background:#ff9d43;
+    color:white;
+}
+
+.day.today{
+    border:2px solid var(--primary);
+}
+
+.section-heading{
+    margin-bottom:22px;
+}
+
+.section-heading h2{
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:6px;
+}
+
+.subject-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.subject-card{
+    border-radius:18px;
+    overflow:hidden;
+    transition:.3s;
+}
+
+.subject-card:hover{
+    transform:translateY(-5px);
+}
+
+.subject-cover{
+    height:125px;
+    display:grid;
+    place-items:center;
+    font-size:48px;
+    background:linear-gradient(135deg,#e8e4ff,#f6f3ff);
+}
+
+.subject-body{
+    padding:19px;
+}
+
+.subject-body h3{
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.subject-body p{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.tags{
+    display:flex;
+    gap:7px;
+    margin:12px 0;
+    flex-wrap:wrap;
+}
+
+.tag{
+    padding:5px 9px;
+    background:#f0edff;
+    color:var(--primary);
+    border-radius:6px;
+    font-size:11px;
+}
+
+.study-layout{
+    display:grid;
+    grid-template-columns:250px 1fr;
+    gap:20px;
+}
+
+.lesson-list{
+    border-radius:17px;
+    padding:15px;
+    height:max-content;
+}
+
+.lesson-list h3{
+    padding:8px;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.lesson{
+    padding:12px;
+    border-radius:10px;
+    margin:4px 0;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.lesson:hover,
+.lesson.selected{
+    background:#eeeaff;
+    color:var(--primary);
+    font-weight:bold;
+}
+
+.lesson-content{
+    border-radius:17px;
+    padding:28px;
+}
+
+.lesson-content h2{
+    font-size:27px;
+    font-weight:800;
+    margin-bottom:12px;
+}
+
+.lesson-content h3{
+    font-size:18px;
+    font-weight:bold;
+    margin:15px 0;
+}
+
+.lesson-content p{
+    color:#66627a;
+    line-height:1.8;
+    margin-bottom:15px;
+}
+
+.code-box{
+    background:#17152b;
+    color:#ddd9ff;
+    padding:18px;
+    border-radius:12px;
+    overflow:auto;
+    margin:15px 0;
+    font-family:monospace;
+    line-height:1.6;
+}
+
+.quiz-layout,
+.exam-box{
+    max-width:900px;
+    margin:auto;
+}
+
+.quiz-header{
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.quiz-question{
+    border-radius:18px;
+    padding:30px;
+}
+
+.question-number{
+    color:var(--primary);
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.quiz-question h2{
+    font-size:21px;
+    line-height:1.5;
+    margin-bottom:22px;
+}
+
+.options{
+    display:grid;
+    gap:12px;
+}
+
+.option{
+    padding:15px;
+    border:2px solid #e8e6f0;
+    border-radius:12px;
+    background:white;
+    text-align:left;
+    transition:.2s;
+    font-size:14px;
+}
+
+.option:hover{
+    border-color:var(--primary);
+    background:#faf9ff;
+}
+
+.option.selected{
+    border-color:var(--primary);
+    background:#f0edff;
+    color:var(--primary);
+}
+
+.quiz-footer{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+
+.exam-pattern{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin:20px 0;
+}
+
+.pattern-box{
+    padding:18px;
+    border-radius:13px;
+    background:#f5f3ff;
+    text-align:center;
+}
+
+.pattern-box strong{
+    display:block;
+    font-size:22px;
+    color:var(--primary);
+    margin-bottom:5px;
+}
+
+.timer{
+    background:#fff0f3;
+    color:#ff5274;
+    padding:10px 15px;
+    border-radius:9px;
+    font-weight:bold;
+}
+
+.exam-question{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:17px;
+    padding:25px;
+    margin-bottom:18px;
+    box-shadow:var(--shadow);
+}
+
+.exam-question h3{
+    font-size:17px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+
+.exam-option{
+    display:block;
+    padding:13px;
+    background:#fafaff;
+    border:1px solid var(--border);
+    border-radius:9px;
+    margin:8px 0;
+    cursor:pointer;
+}
+
+.exam-option:hover{
+    background:#f0edff;
+}
+
+.exam-option input{
+    margin-right:10px;
+}
+
+.achievement-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+}
+
+.achievement{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:18px;
+    text-align:center;
+    padding:25px 15px;
+    box-shadow:var(--shadow);
+}
+
+.badge{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#ffe29a,#ffb347);
+    display:grid;
+    place-items:center;
+    font-size:32px;
+    margin:0 auto 15px;
+}
+
+.achievement h3{
+    font-size:16px;
+    font-weight:bold;
+}
+
+.achievement p{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:7px;
+}
+
+.locked{
+    filter:grayscale(1);
+    opacity:.5;
+}
+
+.analytics{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.bar-row{
+    margin:16px 0;
+}
+
+.bar-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:7px;
+}
+
+.chart-bar{
+    height:10px;
+    background:#eeeef5;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.chart-fill{
+    height:100%;
+    background:linear-gradient(90deg,#6c5ce7,#9b8cff);
+}
+
+.certificate{
+    background:linear-gradient(135deg,#fffdf4,#f8f0d5);
+    border:5px solid #d7b85d;
+    padding:45px;
+    text-align:center;
+    border-radius:8px;
+    max-width:800px;
+    margin:20px auto;
+}
+
+.certificate h1{
+    color:#8e6d1c;
+    font-family:Georgia,serif;
+    font-size:36px;
+}
+
+.certificate h2{
+    margin:25px 0 10px;
+    font-family:Georgia,serif;
+}
+
+.certificate p{
+    color:#6e623f;
+    margin:10px;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(18,16,37,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:500;
+    padding:20px;
+}
+
+.modal.show{
+    display:flex;
+}
+
+.modal-box{
+    background:white;
+    width:450px;
+    max-width:100%;
+    border-radius:20px;
+    padding:28px;
+    text-align:center;
+}
+
+.modal-box h2{
+    margin-bottom:10px;
+}
+
+.modal-box p{
+    color:var(--muted);
+    line-height:1.6;
+    margin:10px 0 20px;
+}
+
+@media(max-width:1100px){
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .subject-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .achievement-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:800px){
+    .sidebar{
+        transform:translateX(-100%);
+        transition:.3s;
+    }
+
+    .sidebar.open{
+        transform:translateX(0);
+    }
+
+    .main{
+        margin-left:0;
+        width:100%;
+    }
+
+    .mobile-menu{
+        display:block;
+    }
+
+    .topbar{
+        padding:0 18px;
+    }
+
+    .search{
+        width:190px;
+    }
+
+    .content{
+        padding:18px;
+    }
+
+    .dashboard-grid,
+    .analytics,
+    .study-layout{
+        grid-template-columns:1fr;
+    }
+
+    .subject-grid{
+        grid-template-columns:1fr;
+    }
+
+    .exam-pattern{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:550px){
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .achievement-grid{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .welcome{
+        display:block;
+    }
+
+    .welcome button{
+        margin-top:15px;
+    }
+
+    .search{
+        display:none;
+    }
+
+    .quiz-question,
+    .lesson-content{
+        padding:20px;
+    }
+}
+
+@media print{
+    body *{
+        visibility:hidden;
+    }
+
+    .certificate,
+    .certificate *{
+        visibility:visible;
+    }
+
+    .certificate{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+    }
+
+    .certificate button{
+        display:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+
+<div class="logo">
+    <span>AI</span>
+    LearnAI
+</div>
+
+<div class="menu-title">Learning</div>
+
+<div class="nav-link active" onclick="showPage('dashboard',this)">
+    <span class="nav-icon">⌂</span> Dashboard
+</div>
+
+<div class="nav-link" onclick="showPage('courses',this)">
+    <span class="nav-icon">📚</span> My Courses
+</div>
+
+<div class="nav-link" onclick="showPage('study',this)">
+    <span class="nav-icon">📖</span> Study
+</div>
+
+<div class="nav-link" onclick="showPage('quiz',this);loadQuiz()">
+    <span class="nav-icon">🧠</span> AI Quiz
+</div>
+
+<div class="menu-title">Assessment</div>
+
+<div class="nav-link" onclick="showPage('exam',this)">
+    <span class="nav-icon">📝</span> Online Exam
+</div>
+
+<div class="nav-link" onclick="showPage('pattern',this)">
+    <span class="nav-icon">📋</span> Exam Pattern
+</div>
+
+<div class="nav-link" onclick="showPage('analytics',this)">
+    <span class="nav-icon">📊</span> Analytics
+</div>
+
+<div class="menu-title">Rewards</div>
+
+<div class="nav-link" onclick="showPage('achievements',this)">
+    <span class="nav-icon">🏆</span> Achievements
+</div>
+
+<div class="nav-link" onclick="showPage('certificate',this)">
+    <span class="nav-icon">🎓</span> Certificates
+</div>
+
+<div class="sidebar-bottom">
+    <div class="profile-mini">
+        <div class="avatar">ZB</div>
+        <div>
+            <strong>Zeba Baig</strong><br>
+            <small>Student</small>
+        </div>
+    </div>
+</div>
+
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+
+<div class="mobile-menu" onclick="toggleSidebar()">☰</div>
+
+<input class="search" id="searchBox" type="text" placeholder="Search courses, topics...">
+
+<div class="top-actions">
+    <div class="notification">
+        🔔
+        <span class="dot"></span>
+    </div>
+    <div class="avatar">ZB</div>
+</div>
+
+</header>
+
+<div class="content">
+
+<section id="dashboard" class="page active">
+
+<div class="welcome">
+    <div>
+        <h1>Good Morning, Zeba 👋</h1>
+        <p>Keep learning and make today productive.</p>
+    </div>
+
+    <button class="primary-btn" onclick="showPage('quiz');loadQuiz()">
+        Start AI Quiz →
+    </button>
+</div>
+
+<div class="stats">
+
+<div class="stat-card">
+    <div class="stat-top">
+        <div class="stat-icon">🔥</div>
+        <span class="green">Active</span>
+    </div>
+    <h2 id="streakValue">12</h2>
+    <p>Day Streak</p>
+</div>
+
+<div class="stat-card">
+    <div class="stat-top">
+        <div class="stat-icon">⭐</div>
+        <span class="green">+50 XP</span>
+    </div>
+    <h2 id="xpValue">2450</h2>
+    <p>Total XP</p>
+</div>
+
+<div class="stat-card">
+    <div class="stat-top">
+        <div class="stat-icon">📚</div>
+        <span class="green">+8%</span>
+    </div>
+    <h2>68%</h2>
+    <p>Course Progress</p>
+</div>
+
+<div class="stat-card">
+    <div class="stat-top">
+        <div class="stat-icon">🏆</div>
+        <span class="orange">Earned</span>
+    </div>
+    <h2 id="certificateCount">7</h2>
+    <p>Certificates</p>
+</div>
+
+</div>
+
+<div class="dashboard-grid">
+
+<div class="card">
+
+<div class="card-title">
+    <h3>Continue Learning</h3>
+    <button class="secondary-btn" onclick="showPage('courses')">View All</button>
+</div>
+
+<div class="course">
+    <div class="course-icon">🌐</div>
+
+    <div class="course-info">
+        <h4>Web Development</h4>
+        <p>HTML • CSS • JavaScript</p>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:76%"></div>
+        </div>
+    </div>
+
+    <span class="course-percent">76%</span>
+</div>
+
+<div class="course">
+    <div class="course-icon">💻</div>
+
+    <div class="course-info">
+        <h4>C++ Programming</h4>
+        <p>Arrays • Functions • OOP</p>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:54%"></div>
+        </div>
+    </div>
+
+    <span class="course-percent">54%</span>
+</div>
+
+<div class="course">
+    <div class="course-icon">🧮</div>
+
+    <div class="course-info">
+        <h4>Mathematics</h4>
+        <p>Algebra • Geometry • Statistics</p>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:42%"></div>
+        </div>
+    </div>
+
+    <span class="course-percent">42%</span>
+</div>
+
+</div>
+
+<div class="card ai-card">
+
+<div class="ai-icon">🤖</div>
+
+<h3>AI Study Coach</h3>
+
+<p id="aiMessage">
+Based on your recent performance, revise JavaScript Arrays before taking your next assessment.
+</p>
+
+<button class="primary-btn" onclick="openRecommendation()">
+View Recommendation
+</button>
+
+</div>
+
+</div>
+
+<div class="card" style="margin-top:20px">
+
+<div class="card-title">
+    <h3>🔥 Your Learning Streak</h3>
+    <span class="green"><span id="streakText">12</span> Days</span>
+</div>
+
+<p style="color:#77738d;font-size:13px;margin-bottom:15px">
+Study every day to maintain your streak and unlock special rewards.
+</p>
+
+<div class="streak">
+    <div class="day done">M</div>
+    <div class="day done">T</div>
+    <div class="day done">W</div>
+    <div class="day done">T</div>
+    <div class="day done">F</div>
+    <div class="day done">S</div>
+    <div class="day today">S</div>
+</div>
+
+<br>
+
+<button class="secondary-btn" onclick="completeDailyStudy()">
+Mark Today's Study Complete
+</button>
+
+</div>
+
+</section>
+
+<section id="courses" class="page">
+
+<div class="section-heading">
+    <h2>My Courses</h2>
+    <p>Choose a subject and continue your learning journey.</p>
+</div>
+
+<div class="subject-grid">
+
+<div class="subject-card">
+    <div class="subject-cover">🌐</div>
+
+    <div class="subject-body">
+        <h3>Web Development</h3>
+
+        <p>
+        Learn HTML, CSS and JavaScript from basics to advanced concepts.
+        </p>
+
+        <div class="tags">
+            <span class="tag">HTML</span>
+            <span class="tag">CSS</span>
+            <span class="tag">JavaScript</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:76%"></div>
+        </div>
+
+        <br>
+
+        <button class="primary-btn" onclick="showPage('study')">
+            Continue
+        </button>
+    </div>
+</div>
+
+<div class="subject-card">
+    <div class="subject-cover">💻</div>
+
+    <div class="subject-body">
+        <h3>C++ Programming</h3>
+
+        <p>
+        Master programming logic, arrays, functions and OOP.
+        </p>
+
+        <div class="tags">
+            <span class="tag">C++</span>
+            <span class="tag">Arrays</span>
+            <span class="tag">OOP</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:54%"></div>
+        </div>
+
+        <br>
+
+        <button class="primary-btn" onclick="showPage('study')">
+            Continue
+        </button>
+    </div>
+</div>
+
+<div class="subject-card">
+    <div class="subject-cover">🧮</div>
+
+    <div class="subject-body">
+        <h3>Mathematics</h3>
+
+        <p>
+        Practice algebra, geometry, statistics and problem solving.
+        </p>
+
+        <div class="tags">
+            <span class="tag">Algebra</span>
+            <span class="tag">Geometry</span>
+            <span class="tag">Statistics</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar-custom" style="width:42%"></div>
+        </div>
+
+        <br>
+
+        <button class="primary-btn" onclick="showPage('study')">
+            Continue
+        </button>
+    </div>
+</div>
+
+</div>
+
+</section>
+
+<section id="study" class="page">
+
+<div class="section-heading">
+    <h2>Study Room 📖</h2>
+    <p>Read lessons, understand concepts and improve your knowledge.</p>
+</div>
+
+<div class="study-layout">
+
+<div class="lesson-list">
+
+<h3>Web Development</h3>
+
+<div class="lesson selected" onclick="loadLesson(1,this)">
+1. Introduction to HTML
+</div>
+
+<div class="lesson" onclick="loadLesson(2,this)">
+2. HTML Elements
+</div>
+
+<div class="lesson" onclick="loadLesson(3,this)">
+3. CSS Basics
+</div>
+
+<div class="lesson" onclick="loadLesson(4,this)">
+4. CSS Flexbox
+</div>
+
+<div class="lesson" onclick="loadLesson(5,this)">
+5. JavaScript Basics
+</div>
+
+<div class="lesson" onclick="loadLesson(6,this)">
+6. JavaScript Arrays
+</div>
+
+<div class="lesson" onclick="loadLesson(7,this)">
+7. DOM Manipulation
+</div>
+
+</div>
+
+<div class="lesson-content" id="lessonContent">
+
+<h2>Introduction to HTML</h2>
+
+<p>
+HTML stands for HyperText Markup Language. It is used to create
+the structure of web pages. HTML uses elements and tags to define
+headings, paragraphs, images, links, buttons and other content.
+</p>
+
+<h3>Basic HTML Structure</h3>
+
+<div class="code-box">
+&lt;!DOCTYPE html&gt;<br>
+&lt;html&gt;<br>
+&nbsp;&nbsp;&lt;head&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;title&gt;My Website&lt;/title&gt;<br>
+&nbsp;&nbsp;&lt;/head&gt;<br>
+&nbsp;&nbsp;&lt;body&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Hello World&lt;/h1&gt;<br>
+&nbsp;&nbsp;&lt;/body&gt;<br>
+&lt;/html&gt;
+</div>
+
+<p>
+The browser reads the HTML document and converts these elements
+into a visual web page.
+</p>
+
+<button class="primary-btn" onclick="markLesson()">
+✓ Mark Lesson Complete
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="quiz" class="page">
+
+<div class="section-heading">
+    <h2>AI Adaptive Quiz 🧠</h2>
+    <p>
+    Questions are loaded dynamically using an online quiz API.
+    </p>
+</div>
+
+<div class="quiz-layout">
+
+<div class="quiz-header">
+
+<div>
+    <strong>General Knowledge Quiz</strong>
+
+    <p style="font-size:12px;color:#777;margin-top:5px">
+    Adaptive Difficulty:
+    <span id="difficulty">Medium</span>
+    </p>
+</div>
+
+<strong id="quizScore">Score: 0</strong>
+
+</div>
+
+<div class="quiz-question">
+
+<div class="question-number" id="questionNumber">
+QUESTION 1 OF 5
+</div>
+
+<h2 id="questionText">
+Loading quiz question...
+</h2>
+
+<div class="options" id="options"></div>
+
+<div class="quiz-footer">
+
+<button class="secondary-btn" onclick="loadQuiz()">
+Restart
+</button>
+
+<button class="primary-btn" onclick="nextQuestion()">
+Next Question →
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="exam" class="page">
+
+<div class="section-heading">
+    <h2>Online Examination 📝</h2>
+    <p>Complete the online exam within the given time.</p>
+</div>
+
+<div class="exam-box">
+
+<div class="card" id="examStart">
+
+<h3>Web Development Final Exam</h3>
+
+<p style="color:#777;margin:12px 0;line-height:1.6">
+This examination contains questions from HTML, CSS and JavaScript.
+Your result will be calculated automatically.
+</p>
+
+<div class="exam-pattern">
+
+<div class="pattern-box">
+<strong>10</strong>
+Questions
+</div>
+
+<div class="pattern-box">
+<strong>20</strong>
+Marks
+</div>
+
+<div class="pattern-box">
+<strong>20</strong>
+Minutes
+</div>
+
+<div class="pattern-box">
+<strong>40%</strong>
+Pass
+</div>
+
+</div>
+
+<button class="primary-btn" onclick="startExam()">
+Start Examination
+</button>
+
+</div>
+
+<div id="examArea" style="display:none">
+
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+
+<strong>Web Development Final Exam</strong>
+
+<div class="timer">
+⏱ <span id="timer">20:00</span>
+</div>
+
+</div>
+
+<form id="examForm"></form>
+
+<button class="primary-btn" onclick="submitExam()">
+Submit Examination
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="pattern" class="page">
+
+<div class="section-heading">
+    <h2>Exam Pattern 📋</h2>
+    <p>Understand the examination structure before attempting the test.</p>
+</div>
+
+<div class="card">
+
+<h3>Web Development Final Examination</h3>
+
+<div class="exam-pattern">
+
+<div class="pattern-box">
+<strong>10</strong>
+Total Questions
+</div>
+
+<div class="pattern-box">
+<strong>20</strong>
+Total Marks
+</div>
+
+<div class="pattern-box">
+<strong>20 min</strong>
+Duration
+</div>
+
+<div class="pattern-box">
+<strong>40%</strong>
+Passing Marks
+</div>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle">
+
+<thead>
+<tr>
+<th>Section</th>
+<th>Questions</th>
+<th>Marks</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>HTML</td>
+<td>3</td>
+<td>6</td>
+</tr>
+
+<tr>
+<td>CSS</td>
+<td>3</td>
+<td>6</td>
+</tr>
+
+<tr>
+<td>JavaScript</td>
+<td>4</td>
+<td>8</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="analytics" class="page">
+
+<div class="section-heading">
+    <h2>Performance Analytics 📊</h2>
+    <p>Understand your strengths and improve weak topics.</p>
+</div>
+
+<div class="analytics">
+
+<div class="card">
+
+<div class="card-title">
+    <h3>Subject Performance</h3>
+</div>
+
+<div class="bar-row">
+    <div class="bar-label">
+        <span>HTML</span>
+        <strong>88%</strong>
+    </div>
+
+    <div class="chart-bar">
+        <div class="chart-fill" style="width:88%"></div>
+    </div>
+</div>
+
+<div class="bar-row">
+    <div class="bar-label">
+        <span>CSS</span>
+        <strong>76%</strong>
+    </div>
+
+    <div class="chart-bar">
+        <div class="chart-fill" style="width:76%"></div>
+    </div>
+</div>
+
+<div class="bar-row">
+    <div class="bar-label">
+        <span>JavaScript</span>
+        <strong id="jsPerformance">61%</strong>
+    </div>
+
+    <div class="chart-bar">
+        <div class="chart-fill" id="jsBar" style="width:61%"></div>
+    </div>
+</div>
+
+<div class="bar-row">
+    <div class="bar-label">
+        <span>C++</span>
+        <strong>54%</strong>
+    </div>
+
+    <div class="chart-bar">
+        <div class="chart-fill" style="width:54%"></div>
+    </div>
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">
+    <h3>AI Learning Analysis</h3>
+</div>
+
+<div style="background:#f0edff;padding:18px;border-radius:12px;margin-bottom:15px">
+
+<strong style="color:#6c5ce7">
+💡 Strong Area
+</strong>
+
+<p style="font-size:13px;color:#666;margin-top:7px">
+You are performing well in HTML and CSS.
+</p>
+
+</div>
+
+<div style="background:#fff2e7;padding:18px;border-radius:12px;margin-bottom:15px">
+
+<strong style="color:#e98a2c">
+⚡ Needs Practice
+</strong>
+
+<p style="font-size:13px;color:#666;margin-top:7px">
+JavaScript Arrays and C++ Functions need more practice.
+</p>
+
+</div>
+
+<div style="background:#e8faf4;padding:18px;border-radius:12px">
+
+<strong style="color:#18a879">
+🎯 Next Goal
+</strong>
+
+<p style="font-size:13px;color:#666;margin-top:7px">
+Complete 2 JavaScript lessons and one adaptive quiz.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="achievements" class="page">
+
+<div class="section-heading">
+    <h2>Achievements 🏆</h2>
+    <p>Collect badges by completing learning milestones.</p>
+</div>
+
+<div class="achievement-grid">
+
+<div class="achievement">
+    <div class="badge">🔥</div>
+    <h3>7 Day Streak</h3>
+    <p>Study for seven consecutive days.</p>
+</div>
+
+<div class="achievement">
+    <div class="badge">🧠</div>
+    <h3>Quiz Master</h3>
+    <p>Score above 80% in five quizzes.</p>
+</div>
+
+<div class="achievement">
+    <div class="badge">📚</div>
+    <h3>Fast Learner</h3>
+    <p>Complete ten lessons.</p>
+</div>
+
+<div class="achievement locked">
+    <div class="badge">👑</div>
+    <h3>30 Day Streak</h3>
+    <p>Study for thirty consecutive days.</p>
+</div>
+
+</div>
+
+</section>
+
+<section id="certificate" class="page">
+
+<div class="section-heading">
+    <h2>Certificates 🎓</h2>
+    <p>Certificates earned through your learning achievements.</p>
+</div>
+
+<div class="certificate">
+
+<p style="letter-spacing:3px">
+CERTIFICATE OF ACHIEVEMENT
+</p>
+
+<h1>LearnAI</h1>
+
+<p>This certificate is proudly presented to</p>
+
+<h2>Zeba Baig</h2>
+
+<p>
+for successfully completing the
+<strong>Web Development Fundamentals</strong>
+learning program.
+</p>
+
+<p>
+Achievement Score:
+<strong id="certificateScore">88%</strong>
+</p>
+
+<p>
+Issued by LearnAI Adaptive Learning Platform
+</p>
+
+<button class="primary-btn" onclick="printCertificate()">
+Print Certificate
+</button>
+
+</div>
+
+</section>
+
+</div>
+</main>
+
+</div>
+
+<div class="modal" id="modal">
+
+<div class="modal-box">
+
+<div style="font-size:50px">🤖</div>
+
+<h2>AI Study Recommendation</h2>
+
+<p id="recommendation">
+Your performance shows that JavaScript Arrays are currently
+your most important improvement area. Complete the Arrays lesson
+and attempt an adaptive quiz afterward.
+</p>
+
+<button class="primary-btn" onclick="closeModal()">
+Start Recommended Lesson
+</button>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+let streak=Number(localStorage.getItem("learnaiStreak"))||12;
+let xp=Number(localStorage.getItem("learnaiXP"))||2450;
+let completedToday=localStorage.getItem("learnaiToday")||"";
+
+document.getElementById("streakValue").textContent=streak;
+document.getElementById("streakText").textContent=streak;
+document.getElementById("xpValue").textContent=xp;
+
+function showPage(pageId,element){
+
+    document.querySelectorAll(".page").forEach(page=>{
+        page.classList.remove("active");
+    });
+
+    const page=document.getElementById(pageId);
+
+    if(page){
+        page.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-link").forEach(link=>{
+        link.classList.remove("active");
+    });
+
+    if(element){
+        element.classList.add("active");
+    }
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+}
+
+function toggleSidebar(){
+
+    document
+    .getElementById("sidebar")
+    .classList
+    .toggle("open");
+}
+
+function openRecommendation(){
+
+    document
+    .getElementById("modal")
+    .classList
+    .add("show");
+}
+
+function closeModal(){
+
+    document
+    .getElementById("modal")
+    .classList
+    .remove("show");
+
+    showPage("study");
+}
+
+function markLesson(){
+
+    xp+=50;
+
+    localStorage.setItem("learnaiXP",xp);
+
+    document.getElementById("xpValue").textContent=xp;
+
+    alert("Lesson completed! +50 XP added.");
+}
+
+function completeDailyStudy(){
+
+    const today=new Date().toDateString();
+
+    if(completedToday===today){
+        alert("Today's study is already completed.");
+        return;
+    }
+
+    completedToday=today;
+
+    localStorage.setItem("learnaiToday",today);
+
+    streak++;
+
+    xp+=50;
+
+    localStorage.setItem("learnaiStreak",streak);
+    localStorage.setItem("learnaiXP",xp);
+
+    document.getElementById("streakValue").textContent=streak;
+    document.getElementById("streakText").textContent=streak;
+    document.getElementById("xpValue").textContent=xp;
+
+    alert("Great! Daily study completed. 🔥 +1 Streak and +50 XP");
+}
+
+const lessons={
+
+1:{
+title:"Introduction to HTML",
+text:"HTML stands for HyperText Markup Language. It is used to create the structure of web pages. HTML uses elements and tags to define headings, paragraphs, images, links and other content.",
+code:"&lt;!DOCTYPE html&gt;<br>&lt;html&gt;<br>&nbsp;&nbsp;&lt;head&gt;<br>&nbsp;&nbsp;&nbsp;&nbsp;&lt;title&gt;My Website&lt;/title&gt;<br>&nbsp;&nbsp;&lt;/head&gt;<br>&nbsp;&nbsp;&lt;body&gt;<br>&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Hello World&lt;/h1&gt;<br>&nbsp;&nbsp;&lt;/body&gt;<br>&lt;/html&gt;"
+},
+
+2:{
+title:"HTML Elements",
+text:"HTML elements are building blocks of a web page. Common elements include headings, paragraphs, links, images, lists, tables and forms.",
+code:"&lt;h1&gt;Heading&lt;/h1&gt;<br>&lt;p&gt;This is a paragraph.&lt;/p&gt;<br>&lt;a href='#'&gt;Open Link&lt;/a&gt;"
+},
+
+3:{
+title:"CSS Basics",
+text:"CSS is used to control the appearance of HTML elements. It can change colors, fonts, spacing, borders, layouts and responsive behavior.",
+code:"body {<br>&nbsp;&nbsp;background:#f5f5ff;<br>&nbsp;&nbsp;color:#222;<br>}<br><br>h1 {<br>&nbsp;&nbsp;color:purple;<br>}"
+},
+
+4:{
+title:"CSS Flexbox",
+text:"Flexbox is a CSS layout system that makes it easier to arrange elements in rows or columns. It is useful for responsive navigation bars, cards and dashboards.",
+code:".container {<br>&nbsp;&nbsp;display:flex;<br>&nbsp;&nbsp;justify-content:center;<br>&nbsp;&nbsp;align-items:center;<br>}"
+},
+
+5:{
+title:"JavaScript Basics",
+text:"JavaScript adds behavior and interactivity to websites. It can respond to user actions, change page content and perform calculations.",
+code:"let name='Zeba';<br>console.log('Hello '+name);"
+},
+
+6:{
+title:"JavaScript Arrays",
+text:"An array stores multiple values in a single variable. JavaScript provides methods such as push, pop, map, filter and reduce for working with arrays.",
+code:"let subjects=['HTML','CSS','JavaScript'];<br>console.log(subjects[0]);<br>subjects.push('C++');"
+},
+
+7:{
+title:"DOM Manipulation",
+text:"The Document Object Model allows JavaScript to access and modify HTML elements. You can change text, styles, attributes and create new elements.",
+code:"document.getElementById('title').textContent='LearnAI';"
+}
+
+};
+
+function loadLesson(id,element){
+
+    document.querySelectorAll(".lesson").forEach(item=>{
+        item.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+    const lesson=lessons[id];
+
+    document.getElementById("lessonContent").innerHTML=`
+
+        <h2>${lesson.title}</h2>
+
+        <p>${lesson.text}</p>
+
+        <h3>Example</h3>
+
+        <div class="code-box">${lesson.code}</div>
+
+        <p>
+        Read this lesson carefully and then complete the related quiz
+        to test your understanding.
+        </p>
+
+        <button class="primary-btn" onclick="markLesson()">
+        ✓ Mark Lesson Complete
+        </button>
+    `;
+}
+
+let quizQuestions=[];
+let quizIndex=0;
+let quizScore=0;
+let selectedAnswer=null;
+
+function decodeHTML(text){
+
+    const textarea=document.createElement("textarea");
+
+    textarea.innerHTML=text;
+
+    return textarea.value;
+}
+
+function shuffle(array){
+
+    return array.sort(()=>Math.random()-0.5);
+}
+
+async function loadQuiz(){
+
+    quizIndex=0;
+    quizScore=0;
+    selectedAnswer=null;
+
+    document.getElementById("questionText").textContent="Loading questions...";
+    document.getElementById("options").innerHTML="";
+
+    try{
+
+        const response=await fetch(
+            "https://opentdb.com/api.php?amount=5&type=multiple"
+        );
+
+        const data=await response.json();
+
+        if(data.response_code!==0){
+            throw new Error("API failed");
+        }
+
+        quizQuestions=data.results.map(item=>{
+
+            const correct=decodeHTML(item.correct_answer);
+
+            const options=shuffle([
+                correct,
+                ...item.incorrect_answers.map(answer=>decodeHTML(answer))
+            ]);
+
+            return{
+                q:decodeHTML(item.question),
+                options:options,
+                answer:correct
+            };
+
+        });
+
+        loadCurrentQuiz();
+
+    }catch(error){
+
+        quizQuestions=[
+
+            {
+                q:"Which language is used to structure a web page?",
+                options:["HTML","CSS","Python","SQL"],
+                answer:"HTML"
+            },
+
+            {
+                q:"Which property changes text color in CSS?",
+                options:["font-size","color","background","display"],
+                answer:"color"
+            },
+
+            {
+                q:"Which keyword creates a JavaScript constant?",
+                options:["let","var","const","static"],
+                answer:"const"
+            },
+
+            {
+                q:"Which method adds an item to a JavaScript array?",
+                options:["push()","pop()","shift()","slice()"],
+                answer:"push()"
+            },
+
+            {
+                q:"Which HTML tag creates the largest heading?",
+                options:["<h6>","<head>","<h1>","<header>"],
+                answer:"<h1>"
+            }
+
+        ];
+
+        loadCurrentQuiz();
+    }
+}
+
+function loadCurrentQuiz(){
+
+    if(!quizQuestions.length){
+        return;
+    }
+
+    const q=quizQuestions[quizIndex];
+
+    document.getElementById("questionNumber").textContent=
+    "QUESTION "+(quizIndex+1)+" OF "+quizQuestions.length;
+
+    document.getElementById("questionText").textContent=q.q;
+
+    document.getElementById("quizScore").textContent=
+    "Score: "+quizScore;
+
+    const options=document.getElementById("options");
+
+    options.innerHTML="";
+
+    selectedAnswer=null;
+
+    q.options.forEach(option=>{
+
+        const button=document.createElement("button");
+
+        button.className="option";
+        button.textContent=option;
+
+        button.onclick=()=>{
+
+            document.querySelectorAll(".option").forEach(btn=>{
+                btn.classList.remove("selected");
+            });
+
+            button.classList.add("selected");
+
+            selectedAnswer=option;
+        };
+
+        options.appendChild(button);
+    });
+
+    if(quizScore>=3){
+        document.getElementById("difficulty").textContent="Hard";
+    }else if(quizScore>=1){
+        document.getElementById("difficulty").textContent="Medium";
+    }else{
+        document.getElementById("difficulty").textContent="Easy";
+    }
+}
+
+function nextQuestion(){
+
+    if(selectedAnswer===null){
+
+        alert("Please select an answer.");
+
+        return;
+    }
+
+    const current=quizQuestions[quizIndex];
+
+    if(selectedAnswer===current.answer){
+
+        quizScore++;
+
+        xp+=20;
+
+        localStorage.setItem("learnaiXP",xp);
+
+        document.getElementById("xpValue").textContent=xp;
+    }
+
+    if(quizIndex<quizQuestions.length-1){
+
+        quizIndex++;
+
+        loadCurrentQuiz();
+
+    }else{
+
+        const percentage=
+        Math.round((quizScore/quizQuestions.length)*100);
+
+        document.getElementById("jsPerformance").textContent=
+        percentage+"%";
+
+        document.getElementById("jsBar").style.width=
+        percentage+"%";
+
+        document.getElementById("certificateScore").textContent=
+        percentage+"%";
+
+        alert(
+            "Quiz Completed! Your Score: "+
+            quizScore+"/"+quizQuestions.length+
+            " ("+percentage+"%)"
+        );
+
+        quizIndex=0;
+        quizScore=0;
+
+        loadCurrentQuiz();
+    }
+}
+
+const examQuestions=[
+
+{
+q:"What does HTML stand for?",
+options:[
+"Hyper Text Markup Language",
+"High Text Machine Language",
+"Hyperlink Text Management Language",
+"Home Tool Markup Language"
+],
+answer:0
+},
+
+{
+q:"Which CSS property changes the background color?",
+options:[
+"color",
+"background-color",
+"bgcolor",
+"background-style"
+],
+answer:1
+},
+
+{
+q:"Which tag is used to create a paragraph?",
+options:[
+"<p>",
+"<para>",
+"<text>",
+"<paragraph>"
+],
+answer:0
+},
+
+{
+q:"Which CSS layout system is useful for one-dimensional layouts?",
+options:[
+"Grid",
+"Flexbox",
+"Table",
+"Float"
+],
+answer:1
+},
+
+{
+q:"Which keyword declares a JavaScript variable?",
+options:[
+"int",
+"string",
+"let",
+"define"
+],
+answer:2
+},
+
+{
+q:"Which method adds an element at the end of an array?",
+options:[
+"push()",
+"pop()",
+"shift()",
+"remove()"
+],
+answer:0
+},
+
+{
+q:"Which symbol is used for strict equality?",
+options:[
+"=",
+"==",
+"===",
+"=>"
+],
+answer:2
+},
+
+{
+q:"Which HTML tag creates a hyperlink?",
+options:[
+"<link>",
+"<a>",
+"<href>",
+"<url>"
+],
+answer:1
+},
+
+{
+q:"Which CSS property controls the size of text?",
+options:[
+"font-size",
+"text-size",
+"font",
+"size"
+],
+answer:0
+},
+
+{
+q:"Which JavaScript object represents the web page?",
+options:[
+"window",
+"document",
+"page",
+"html"
+],
+answer:1
+}
+
+];
+
+let examTimer;
+let examTime=1200;
+
+function startExam(){
+
+    document.getElementById("examStart").style.display="none";
+
+    document.getElementById("examArea").style.display="block";
+
+    const form=document.getElementById("examForm");
+
+    form.innerHTML="";
+
+    examQuestions.forEach((question,index)=>{
+
+        let html=`
+
+        <div class="exam-question">
+
+        <h3>
+        ${index+1}. ${question.q}
+        </h3>
+        `;
+
+        question.options.forEach((option,optionIndex)=>{
+
+            html+=`
+
+            <label class="exam-option">
+
+            <input
+            type="radio"
+            name="question${index}"
+            value="${optionIndex}"
+            >
+
+            ${option}
+
+            </label>
+            `;
+
+        });
+
+        html+=`</div>`;
+
+        form.innerHTML+=html;
+    });
+
+    examTime=1200;
+
+    clearInterval(examTimer);
+
+    examTimer=setInterval(updateTimer,1000);
+
+    updateTimer();
+}
+
+function updateTimer(){
+
+    let minutes=Math.floor(examTime/60);
+
+    let seconds=examTime%60;
+
+    document.getElementById("timer").textContent=
+    String(minutes).padStart(2,"0")+
+    ":"+
+    String(seconds).padStart(2,"0");
+
+    if(examTime<=0){
+
+        clearInterval(examTimer);
+
+        submitExam();
+    }
+
+    examTime--;
+}
+
+function submitExam(){
+
+    clearInterval(examTimer);
+
+    let score=0;
+
+    examQuestions.forEach((question,index)=>{
+
+        const selected=document.querySelector(
+            `input[name="question${index}"]:checked`
+        );
+
+        if(selected){
+
+            if(Number(selected.value)===question.answer){
+                score++;
+            }
+        }
+    });
+
+    const percentage=Math.round(
+        (score/examQuestions.length)*100
+    );
+
+    const passed=percentage>=40;
+
+    document.getElementById("examArea").style.display="none";
+
+    document.getElementById("examStart").style.display="block";
+
+    alert(
+        "Exam Result\n\n"+
+        "Score: "+score+"/10\n"+
+        "Percentage: "+percentage+"%\n"+
+        "Result: "+(passed?"PASSED 🎉":"FAILED")
+    );
+
+    if(passed){
+
+        xp+=200;
+
+        localStorage.setItem("learnaiXP",xp);
+
+        document.getElementById("xpValue").textContent=xp;
+
+        document.getElementById("certificateScore").textContent=
+        percentage+"%";
+    }
+}
+
+function printCertificate(){
+
+    window.print();
+}
+
+document.getElementById("searchBox").addEventListener("input",function(){
+
+    const value=this.value.toLowerCase();
+
+    document.querySelectorAll(".subject-card").forEach(card=>{
+
+        const text=card.innerText.toLowerCase();
+
+        card.style.display=
+        text.includes(value)?"block":"none";
+    });
+});
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>
